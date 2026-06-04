@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Chat</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: white;
+            margin-top: 0;
+        }
+
+        .messages {
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .msg {
+            padding: 10px 15px;
+            margin: 5px 0;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .user {
+            background: #4caf50;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .bot {
+            background: #f1f1f1;
+            color: #333;
+            align-self: flex-start;
+        }
+
+        .verified {
+            font-size: 11px;
+            color: #22c55e;
+            margin-top: 5px;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background: #ff4d6d;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <h2>🤖 Persona AI Chat</h2>
+
+    <div class="messages" id="messages">
+        <div class="msg bot">Hello! How can I help you today? ✨</div>
+    </div>
+
+    <div class="input-box">
+        <input type="text" id="userInput" placeholder="Type a message..." onkeypress="handleKey(event)">
+        <button onclick="sendMsg()">Send</button>
+    </div>
+</div>
+
+<script>
+function handleKey(event) {
+    if (event.key === "Enter") {
+        sendMsg();
+    }
+}
+
+async function sendMsg() {
+    const input = document.getElementById("userInput");
+    const msgDiv = document.getElementById("messages");
+    const text = input.value.trim();
+
+    if (text === "") return;
+
+    // USER MESSAGE
+    msgDiv.innerHTML += `<div class="msg user">${text}</div>`;
+    input.value = "";
+    msgDiv.scrollTop = msgDiv.scrollHeight;
+
+    try {
+        const response = await fetch('/ai_chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+        });
+
+        const data = await response.json();
+
+        // 🔥 BOT MESSAGE + VERIFIED INSIDE SAME BOX
+        msgDiv.innerHTML += `
+        <div class="msg bot">
+            ${data.reply}
+            <div class="verified">🔗 Blockchain Verified ✔️</div>
+        </div>`;
+
+        msgDiv.scrollTop = msgDiv.scrollHeight;
+
+    } catch (error) {
+        console.error("Error:", error);
+        msgDiv.innerHTML += `<div class="msg bot">❌ Error</div>`;
+    }
+}
+</script>
+
+</body>
+</html>

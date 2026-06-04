@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persona — Wellness Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* 🔥 BAWAAL POINTS PILL DESIGN 🔥 */
+        .points-pill {
+            background: linear-gradient(135deg, #a855f7, #d946ef);
+            padding: 8px 24px;
+            border-radius: 50px;
+            font-size: 28px;
+            font-weight: 900;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(217, 70, 239, 0.4);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .points-pill.pop {
+            transform: scale(1.15);
+            box-shadow: 0 12px 25px rgba(217, 70, 239, 0.7);
+        }
+
+        .star-icon {
+            font-size: 32px;
+            filter: drop-shadow(0 4px 6px rgba(255, 215, 0, 0.6));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* 🔥 CRITICAL FIX FOR MIRRORED TEXT 🔥 */
+        #cameraStream {
+            transform: none !important; 
+            -webkit-transform: none !important;
+        }
+
+        .camera-box.active {
+            display: block;
+            border: 3px solid #d946ef;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-top">
+            <h2>PERSONA</h2>
+            <div class="profile">
+                <img src="https://i.pravatar.cc/100" alt="Profile">
+                <p><b>Heavens Equal</b></p>
+            </div>
+        </div>
+        <div class="sidebar-scroll">
+            <div class="menu">
+                <a href="/profile">👤 Profile</a>
+                <a href="/chat">💬 Chat</a>
+                <a href="/analytics">📊 Trends</a>
+                <a href="javascript:void(0)" onclick="openGames()">🎮 Games</a>
+                <button onclick="toggleTheme()">🌗 Theme</button>
+                <a href="/logout">🚪 Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+        <div class="header">
+            <h2>Persona — Because every feeling deserves to be heard 🌿❤️</h2>
+            
+            <div class="points-pill" id="pointsBox">
+                <span class="star-icon">🌟</span> 
+                <span id="points">0</span>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Left Column: Camera & Music -->
+            <div class="card">
+                <h3>📷 Live Emotion Detection</h3>
+                <div class="camera-card">
+                    <div class="camera-display">
+                        <div class="camera-box" id="cameraBox" style="display:none;">
+                            <img id="cameraStream" src="" style="width:100%;">
+                        </div>
+                        <div id="previewBox" style="display:none; width:100%;">
+                            <img id="preview" src="" style="width:100%; border-radius: 10px; display: block;">
+                        </div>
+                    </div>
+
+                    <div class="button-row">
+                        <button onclick="toggleCamera()" id="cameraBtn">Open Camera</button>
+                        <label class="upload-btn">
+                            Choose File
+                            <input type="file" id="photoInput" hidden accept="image/*">
+                        </label>
+                    </div>
+
+                    <div class="status-text">
+                        EMOTION : <span id="emotionStatus" style="font-weight:bold; color:#d946ef;">Pending...</span>
+                    </div>
+
+                    <div id="emotionMusicSection" style="display:none; margin-top: 20px;">
+                        <h4 style="color: #ff79c6; margin-bottom: 12px;">🎵 Music for Your Mood</h4>
+                        <div id="spotifyPlayerDashboard">Loading music...</div>
+                        <div style="margin-top: 15px;">
+                            <h5 style="color: #ffffff; margin: 10px 0; font-size: 14px;">YouTube Songs</h5>
+                            <div id="songListDashboard">Loading songs...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sidebar Tasks & Stats -->
+            <div class="right-sidebar">
+                <div class="card">
+                    <h3>🧠 Mood Suggestion</h3>
+                    <p id="suggestion">Turn on camera to get mood insights 💖</p>
+                </div>
+                
+                <div class="card">
+                    <h3>🧠 Current Mood</h3>
+                    <div style="font-size:30px; cursor:pointer;">
+                        <span onclick="submitMood('happy')">😄</span>
+                        <span onclick="submitMood('sad')">😢</span>
+                        <span onclick="submitMood('angry')">😡</span>
+                        <span onclick="submitMood('neutral')">😐</span>
+                        <span onclick="submitMood('surprise')">😲</span>
+                    </div>
+                    <p id="moodQuote" style="margin-top:15px;">Click your mood 💭</p>
+                </div>
+
+                <div class="card">
+                    <h3>🎯 Smart Growth Tasks</h3>
+                    <p id="taskText">Turn on camera to get tasks 💡</p>
+                    <button onclick="completeTask()">Complete Task ✅</button>
+                </div>
+
+                <div class="card">
+                    <h3>🔥 Stats</h3>
+                    <p>Streak: <span id="streak">0</span></p>
+                </div>
+            </div>
+        </div> 
+
+        <!-- Professional Support Section -->
+        <div class="card" style="margin-top: 20px; border-left: 4px solid #6366f1;">
+            <h3 style="color: #6366f1;">💙 Professional Support</h3>
+            <p style="font-size: 14px; color: #aaa;">Sometimes, we all need a little extra help. Connect with certified therapists and psychologists.</p>
+            <button onclick="findTherapist()" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); margin-top: 10px; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer;">
+                Find a Therapist 🌿
+            </button>
+        </div>
+
+        <!-- Sponsor Section -->
+        <div class="card" id="sponsorSection" style="margin-top: 20px; text-align: center; border: 2px dashed rgba(255, 121, 198, 0.4); background: rgba(255, 255, 255, 0.02); transition: all 0.3s ease;">
+            <h4 style="color: #ff79c6; margin-bottom: 10px; font-size: 16px; letter-spacing: 1px;">🌟 MINDFUL PARTNERS JOINING SOON</h4>
+            <p style="color: #aaa; font-size: 13px; line-height: 1.6; margin: 0;">
+                We are currently handpicking premium wellness & lifestyle brands who truly care about your emotional well-being.<br>
+                <span style="color: #fff; font-weight: bold;">Big things are coming! 🚀</span>
+            </p>
+        </div>
+        
+        <!-- Games Modal -->
+        <div id="gamesModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index: 1000;">
+            <div style="background:#111; padding:40px; border-radius:20px; text-align:center; width:350px; border: 1px solid #d946ef;">
+                <h2 style="color: white; margin-bottom: 20px;">🎮 Mini Games</h2>
+                <button onclick="comingSoon()" style="width: 100%; margin-bottom: 10px; cursor:pointer;">📔 Journal Writing</button>
+                <button onclick="comingSoon()" style="width: 100%; margin-bottom: 20px; cursor:pointer;">🧠 Mood Puzzle</button>
+                <br>
+                <button onclick="closeGames()" style="background: #444; width: 100%; cursor:pointer; color:white; border:none; padding:10px;">❌ Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let cameraStarted = false;
+let lastDisplayedEmotion = "";
+let currentTask = "";
+let lastTaskEmotion = "";
+let emotionSubmitCooldown = 0;
+let emotionSubmitInterval = null;
+const MANUAL_EMOTION_COOLDOWN = 86400;
+
+// 🔥 REAL-TIME ROLLING NUMBER ANIMATION
+function animatePoints(id, start, end, duration) {
+    if (start === end) return;
+    let obj = document.getElementById(id);
+    let startTimestamp = null;
+    const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        obj.innerText = Math.floor(progress * (end - start) + start);
+        if (progress < 1) {
+            window.requestAnimationFrame(step);
+        } else {
+            obj.innerText = end;
+        }
+    };
+    window.requestAnimationFrame(step);
+}
+
+function updatePointsUI(newPoints) {
+    let currentPoints = parseInt(document.getElementById("points").innerText) || 0;
+    if(newPoints !== currentPoints) {
+        animatePoints("points", currentPoints, newPoints, 1000); 
+        let pointsBox = document.getElementById("pointsBox");
+        pointsBox.classList.add("pop");
+        setTimeout(() => { pointsBox.classList.remove("pop"); }, 300);
+    }
+}
+
+// ✅ CAMERA TOGGLE
+function toggleCamera() {
+    let cam = document.getElementById("cameraBox");
+    let btn = document.getElementById("cameraBtn");
+    let stream = document.getElementById("cameraStream");
+
+    if (cam.style.display !== "block") {
+        cam.style.display = "block";
+        setTimeout(() => cam.classList.add("active"), 10);
+        stream.src = "/video?" + new Date().getTime(); 
+        btn.innerText = "Close Camera";
+        cameraStarted = true;
+    } else {
+        cam.classList.remove("active");
+        cam.style.display = "none";
+        stream.src = ""; 
+        btn.innerText = "Open Camera";
+        cameraStarted = false;
+        document.getElementById("emotionMusicSection").style.display = "none";
+        document.getElementById("emotionStatus").innerText = "Pending...";
+        lastDisplayedEmotion = "";
+    }
+}
+
+// ✅ FILE UPLOAD
+document.getElementById("photoInput").addEventListener("change", function(e){
+    let file = e.target.files[0];
+    let preview = document.getElementById("preview");
+    let previewBox = document.getElementById("previewBox");
+    let cameraBox = document.getElementById("cameraBox");
+
+    if(file){
+        cameraBox.style.display = "none";
+        cameraStarted = false;
+        previewBox.style.display = "block";
+        preview.src = URL.createObjectURL(file);
+        displayUploadMusic();
+    }
+});
+
+function toggleTheme(){ document.body.classList.toggle("light"); }
+function openGames(){ document.getElementById("gamesModal").style.display="flex"; }
+function closeGames(){ document.getElementById("gamesModal").style.display="none"; }
+function comingSoon(){ alert("🚀 Coming Soon!\n\nWe are building something insane 😈🔥"); }
+
+function findTherapist() {
+    alert("🌿 Healing is a journey, and you won't walk it alone.\n\nReal strength is asking for help. We are handpicking empathetic experts for you.\n\n✨ A safe space is coming soon!");
+}
+
+const moodQuotes = {
+    happy:["Keep shining, your vibe is powerful ✨", "Success loves positive energy 💪"],
+    sad:["Tough times don’t last, strong people do 💙", "You are stronger than you think 🧠"],
+    angry:["Control your anger or it will control you 🔥", "Pause. Breathe. Think. Then act 😌"],
+    neutral:["Consistency beats motivation ⚡", "Stay focused, you’re building something big 🚀"],
+    surprise:["Life is full of unexpected magic 😲", "Embrace the moment, it’s your story 🌟"]
+};
+
+function setMood(mood){
+    let quotes = moodQuotes[mood] || moodQuotes.neutral;
+    let random = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById("moodQuote").innerText = random;
+}
+
+// ✅ MOOD SUBMISSION & COOLDOWN
+function updateCooldownDisplay() {
+    const emojiContainer = document.querySelector('[onclick^="submitMood"]')?.parentElement;
+    if (!emojiContainer) return;
+    
+    if (emotionSubmitCooldown <= 0) {
+        emojiContainer.innerHTML = `
+            <span onclick="submitMood('happy')">😄</span>
+            <span onclick="submitMood('sad')">😢</span>
+            <span onclick="submitMood('angry')">😡</span>
+            <span onclick="submitMood('neutral')">😐</span>
+            <span onclick="submitMood('surprise')">😲</span>
+        `;
+        if (emotionSubmitInterval) clearInterval(emotionSubmitInterval);
+        return;
+    }
+    
+    let hours = Math.floor(emotionSubmitCooldown / 3600);
+    let mins = Math.floor((emotionSubmitCooldown % 3600) / 60);
+    let secs = emotionSubmitCooldown % 60;
+    emojiContainer.innerHTML = `<div style="font-size: 14px; color: #ff4d9d; font-weight:bold;">Wait ${hours}h ${mins}m ${secs}s ❤️</div>`;
+}
+
+function checkCooldown() {
+    fetch('/emotion_cooldown')
+        .then(res => res.json())
+        .then(data => {
+            emotionSubmitCooldown = data.time_remaining;
+            if (emotionSubmitCooldown > 0) {
+                updateCooldownDisplay();
+                if (emotionSubmitInterval) clearInterval(emotionSubmitInterval);
+                emotionSubmitInterval = setInterval(() => {
+                    emotionSubmitCooldown--;
+                    if (emotionSubmitCooldown <= 0) {
+                        emotionSubmitCooldown = 0;
+                        updateCooldownDisplay();
+                    } else {
+                        updateCooldownDisplay();
+                    }
+                }, 1000);
+            }
+        }).catch(err => console.log("Cooldown check failed."));
+}
+
+function submitMood(mood) {
+    if (emotionSubmitCooldown > 0) return;
+    fetch('/submit_emotion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emotion: mood })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "ok") {
+            emotionSubmitCooldown = MANUAL_EMOTION_COOLDOWN;
+            checkCooldown();
+        } else {
+            alert(data.message);
+        }
+    });
+}
+
+const tasks = {
+    happy: ["Talk to 1 new person today 🤝", "Give a genuine compliment 😊"],
+    sad: ["Call a friend and share how you feel 💙", "Go outside and walk for 10 minutes 🌿"],
+    angry: ["Pause and take 10 deep breaths 🧘", "Write down what made you angry ✍️"],
+    neutral: ["Start a conversation 💬", "Learn something new for 15 minutes 📚"],
+    surprise: ["Try something outside your comfort zone 🚀", "Speak up in a group discussion 💥"]
+};
+
+const emotionMusic = {
+    happy: {
+        spotify: "https://open.spotify.com/embed/track/6UelLqGlWMcVH1E5c4H7lY",
+        youtube: [{name: "Fikar Not", link: "https://www.youtube.com/watch?v=mxva6l4bCSI"}]
+    },
+    sad: {
+        spotify: "https://open.spotify.com/embed/track/4kbj5MwxO1bq9wjT5g9HaA",
+        youtube: [{name: "Agar Tum saath ho", link: "https://www.youtube.com/watch?v=sK7riqg2mr4"}]
+    },
+    angry: {
+        spotify: "https://open.spotify.com/embed/track/0pqnGHJpmpxLKifKRmU6WP",
+        youtube: [{name: "Believer", link: "https://www.youtube.com/watch?v=o0LydWpBQts"}]
+    },
+    neutral: {
+        spotify: "https://open.spotify.com/embed/track/2VxeLyX666F8uXCJ0dZF8B",
+        youtube: [{name: "dooron", link: "https://www.youtube.com/watch?v=9T-Zbxg9X_4"}]
+    },
+    surprise: {
+        spotify: "https://open.spotify.com/embed/track/4bHsxqR3GMrXTxEPLuK5ue",
+        youtube: [{name: "Firework", link: "https://www.youtube.com/watch?v=KSbwHzlcgs8"}]
+    }
+};
+
+function displayMusicForEmotion(emotion) {
+    const musicSection = document.getElementById("emotionMusicSection");
+    if (emotion === lastDisplayedEmotion && musicSection.style.display === "block") return;
+    
+    lastDisplayedEmotion = emotion;
+    const musicData = emotionMusic[emotion];
+    if (!musicData) return;
+    
+    document.getElementById("spotifyPlayerDashboard").innerHTML = `<iframe src="${musicData.spotify}" width="100%" height="152" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
+    
+    let songHtml = "";
+    musicData.youtube.forEach(song => {
+        songHtml += `<p class="song" onclick="window.open('${song.link}')" style="color: #ff79c6; cursor: pointer; margin: 5px 0;">▶ ${song.name}</p>`;
+    });
+    document.getElementById("songListDashboard").innerHTML = songHtml;
+    musicSection.style.display = "block";
+}
+
+function displayUploadMusic() {
+    const emotions = ['happy', 'sad', 'angry', 'surprise'];
+    displayMusicForEmotion(emotions[Math.floor(Math.random() * emotions.length)]);
+}
+
+// Background Task Runner
+setInterval(async ()=>{
+    try {
+        let res = await fetch('/get_data');
+        let data = await res.json();
+
+        if (cameraStarted) {
+            let emo = data.emotion || "neutral";
+            document.getElementById("emotionStatus").innerText = emo.toUpperCase();
+            displayMusicForEmotion(emo);
+            setMood(emo);
+            document.getElementById("suggestion").innerText = data.suggestion || "Stay mindful! ✨";
+
+            if(emo !== lastTaskEmotion) {
+                let t = tasks[emo] || tasks.neutral;
+                currentTask = t[Math.floor(Math.random()*t.length)];
+                document.getElementById("taskText").innerText = currentTask;
+                lastTaskEmotion = emo;
+            }
+        }
+
+        if(data.points !== undefined) updatePointsUI(data.points);
+        if(document.getElementById("streak")) document.getElementById("streak").innerText = data.streak;
+
+    } catch(e) { console.error("Polling error:", e); }
+}, 4000);
+
+function completeTask(){
+    if(!currentTask || currentTask.includes("Turn on camera")) {
+        alert("Turn on camera to get a task first!");
+        return;
+    }
+    fetch('/add_points', { method: 'POST' })
+    .then(res => res.json())
+    .then(data => {
+        if(data.points !== undefined) updatePointsUI(data.points);
+        alert("🔥 Task Completed!\n+10 Points");
+        // Reset local task UI until next detection cycle
+        document.getElementById("taskText").innerText = "Great job! Wait for next task... 💡";
+        currentTask = ""; 
+    });
+}
+
+// Initial check
+checkCooldown();
+</script>
+</body>
+</html>

@@ -1,3 +1,9 @@
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![Flask](https://img.shields.io/badge/Flask-Backend-black)
+![DeepFace](https://img.shields.io/badge/DeepFace-AI-green)
+![Blockchain](https://img.shields.io/badge/Blockchain-SHA256-orange)
+![Status](https://img.shields.io/badge/Status-Prototype-purple)
+
 # 🧠 PERSONA – AI Powered Emotional Intelligence Platform
 
 "Because every feeling deserves to be heard." 💜
@@ -221,7 +227,81 @@ Future enhancements include:
 * Real blockchain integration using Ethereum or Polygon
 
 ---
+## 🚀 Getting Started
 
+### Clone the Repository
+
+```bash
+git clone <YOUR_GITHUB_REPO_URL>
+```
+
+### Navigate to Project Directory
+
+```bash
+cd PERSONA
+```
+
+### Create Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### Activate Virtual Environment
+
+#### Windows
+
+```bash
+venv\Scripts\activate
+```
+
+#### Linux / MacOS
+
+```bash
+source venv/bin/activate
+```
+
+### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Configure Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+```
+
+### Run the Application
+
+```bash
+python app.py
+```
+
+### Open in Browser
+
+```text
+http://127.0.0.1:5000
+```
+
+---
+
+## 📦 Production Deployment
+
+### Generate Requirements File
+
+```bash
+pip freeze > requirements.txt
+```
+
+### Run Using Gunicorn
+
+```bash
+gunicorn app:app
+```
 ## 👨‍💻 Author
 
 Adhith Raghunath Nair
